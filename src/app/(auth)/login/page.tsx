@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,19 +16,16 @@ export default function LoginPage() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!isSupabaseConfigured()) {
-      setError("Supabase is not configured in .env.local yet.");
-      return;
-    }
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
-      if (authError) {
-        setError(authError.message);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || "Sign in failed");
         return;
       }
       router.push("/dashboard");
@@ -47,9 +43,9 @@ export default function LoginPage() {
             <ShieldAlert className="h-6 w-6 text-red-600" />
             <span className="text-xl">WahanAlert</span>
           </Link>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">Sign In</h1>
+          <h1 className="mt-3 text-2xl font-bold text-slate-900">Owner Sign In</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Sign in to report alerts and track your submissions.
+            Manage your QR codes, alerts, and fleet GPS tracking.
           </p>
         </div>
 
@@ -83,7 +79,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>

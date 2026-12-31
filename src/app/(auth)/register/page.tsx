@@ -2,42 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState("");
+  const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [city, setCity] = useState("Patna");
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setMessage(null);
-    if (!isSupabaseConfigured()) {
-      setError("Supabase is not configured in .env.local yet.");
-      return;
-    }
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: fullName, city },
-        },
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
       });
-      if (authError) {
-        setError(authError.message);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || "Registration failed");
         return;
       }
-      setMessage("Account created! Please check your email to verify your account.");
+      router.push("/dashboard");
+      router.refresh();
     } finally {
       setLoading(false);
     }
@@ -51,20 +44,12 @@ export default function RegisterPage() {
             <ShieldAlert className="h-6 w-6 text-red-600" />
             <span className="text-xl">WahanAlert</span>
           </Link>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">Create Account</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Join the Patna community road-safety network.
-          </p>
+          <h1 className="mt-3 text-2xl font-bold text-slate-900">Create Owner Account</h1>
         </div>
 
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
             {error}
-          </div>
-        )}
-        {message && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-            {message}
           </div>
         )}
 
@@ -74,8 +59,8 @@ export default function RegisterPage() {
             <input
               type="text"
               required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -86,15 +71,6 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">City</label>
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -112,9 +88,9 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
           >
-            {loading ? "Creating account..." : "Register"}
+            {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 

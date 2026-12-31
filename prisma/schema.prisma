@@ -1,0 +1,330 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+}
+
+enum QRCategory {
+  VEHICLE
+  HOME
+  SHOP
+}
+
+enum QRStatus {
+  ACTIVE
+  INACTIVE
+  REVOKED
+}
+
+enum AlertStatus {
+  NEW
+  ACKNOWLEDGED
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationChannel {
+  IN_APP
+  PUSH
+  SMS
+  EMAIL
+  WHATSAPP
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum TripStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  role         UserRole      @default(OWNER)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  ownerProfile           OwnerProfile?
+  qrCodes                QRCode[]
+  alerts                 Alert[]
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  fleets                 Fleet[]
+  drivers                Driver[]
+  vehicles               Vehicle[]
+  trips                  Trip[]
+  geofences              Geofence[]
+  subscriptions          Subscription[]
+  auditLogs              AuditLog[]
+}
+
+model OwnerProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  phone          String?
+  whatsappNumber String?
+  city           String?
+  companyName    String?
+  avatarUrl      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model QRCode {
+  id            String     @id @default(cuid())
+  userId        String
+  token         String     @unique
+  category      QRCategory
+  displayName   String
+  subtitle      String?
+  status        QRStatus   @default(ACTIVE)
+  allowCalls    Boolean    @default(false)
+  allowMessages Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scans  QRScan[]
+  alerts Alert[]
+}
+
+model QRScan {
+  id         String   @id @default(cuid())
+  qrCodeId   String
+  userAgent  String?
+  approxArea String?
+  latitude   Float?
+  longitude  Float?
+  scannedAt  DateTime @default(now())
+
+  qrCode QRCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id           String      @id @default(cuid())
+  userId       String
+  qrCodeId     String
+  alertType    String
+  visitorName  String?
+  visitorPhone String?
+  message      String?
+  status       AlertStatus @default(NEW)
+  latitude     Float?
+  longitude    Float?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  qrCode   QRCode         @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+  messages AlertMessage[]
+}
+
+model AlertMessage {
+  id         String   @id @default(cuid())
+  alertId    String
+  senderType String
+  body       String
+  createdAt  DateTime @default(now())
+
+  alert Alert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+}
+
+model NotificationPreference {
+  id              String  @id @default(cuid())
+  userId          String  @unique
+  pushEnabled     Boolean @default(true)
+  smsEnabled      Boolean @default(false)
+  emailEnabled    Boolean @default(true)
+  whatsappEnabled Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationDelivery {
+  id               String              @id @default(cuid())
+  notificationId   String
+  channel          NotificationChannel
+  status           DeliveryStatus      @default(PENDING)
+  providerResponse String?
+  attemptedAt      DateTime            @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+}
+
+model Fleet {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drivers  Driver[]
+  vehicles Vehicle[]
+  trips    Trip[]
+}
+
+model Driver {
+  id        String   @id @default(cuid())
+  userId    String
+  fleetId   String?
+  name      String
+  phone     String
+  licenseNo String?
+  pinHash   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fleet       Fleet?              @relation(fields: [fleetId], references: [id], onDelete: SetNull)
+  assignments VehicleAssignment[]
+  trips       Trip[]
+}
+
+model Vehicle {
+  id                 String   @id @default(cuid())
+  userId             String
+  fleetId            String?
+  registrationNumber String
+  makeModel          String?
+  vehicleType        String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fleet       Fleet?              @relation(fields: [fleetId], references: [id], onDelete: SetNull)
+  assignments VehicleAssignment[]
+  trips       Trip[]
+}
+
+model VehicleAssignment {
+  id         String    @id @default(cuid())
+  vehicleId  String
+  driverId   String
+  assignedAt DateTime  @default(now())
+  endedAt    DateTime?
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  driver  Driver  @relation(fields: [driverId], references: [id], onDelete: Cascade)
+}
+
+model Trip {
+  id         String     @id @default(cuid())
+  userId     String
+  fleetId    String?
+  vehicleId  String
+  driverId   String
+  startLabel String
+  endLabel   String?
+  status     TripStatus @default(PLANNED)
+  startedAt  DateTime?
+  endedAt    DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fleet     Fleet?         @relation(fields: [fleetId], references: [id], onDelete: SetNull)
+  vehicle   Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  driver    Driver         @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  locations TripLocation[]
+}
+
+model TripLocation {
+  id         String   @id @default(cuid())
+  tripId     String
+  latitude   Float
+  longitude  Float
+  accuracyM  Float?
+  speedKmh   Float?
+  heading    Float?
+  recordedAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, recordedAt(sort: Desc)])
+}
+
+model Geofence {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  centerLat    Float
+  centerLng    Float
+  radiusMeters Int      @default(500)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events GeofenceEvent[]
+}
+
+model GeofenceEvent {
+  id         String   @id @default(cuid())
+  geofenceId String
+  vehicleId  String
+  eventType  String
+  occurredAt DateTime @default(now())
+
+  geofence Geofence @relation(fields: [geofenceId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id        String    @id @default(cuid())
+  userId    String
+  planName  String
+  status    String    @default("ACTIVE")
+  renewsAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}

@@ -1,145 +1,394 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { PlusCircle, MapPin, ShieldCheck, BellRing, ArrowRight } from "lucide-react";
-import { getPublicAlerts } from "@/features/alerts/queries";
-import { AlertCard } from "@/components/alerts/AlertCard";
-import { LiveAlertMapWrapper } from "@/components/map/LiveAlertMapWrapper";
-import { StatCard } from "@/components/dashboard/StatCard";
+import {
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  BellRing,
+  Car,
+  Bike,
+  Home,
+  Store,
+  Building2,
+  Check,
+  Wifi,
+  ArrowRight,
+  Lock,
+} from "lucide-react";
+import { Card } from "@/components/ui/Card";
+import { HeroQrMockup } from "@/components/home/HeroQrMockup";
+import { FaqAccordion } from "@/components/home/FaqAccordion";
 
-async function HomeLiveSection() {
-  const { alerts, isPreviewData } = await getPublicAlerts();
-  const activeCount = alerts.filter(
-    (a) => a.status === "verified" || a.status === "in_progress"
-  ).length;
-  const emergencyCount = alerts.filter((a) => a.report_type === "emergency").length;
+const PRODUCTS = [
+  {
+    id: "car-tag",
+    name: "Car QR Tag Pack",
+    badge: "Most Popular",
+    price: "₹299",
+    subprice: "One-time · Front & Back Stickers",
+    description:
+      "Weatherproof windshield QR stickers for wrong parking, towing warnings, and emergencies—without exposing your phone number.",
+    features: [
+      "2x UV & rain-resistant windshield tags",
+      "Instant scan alerts (no app for scanner)",
+      "Masked contact & emergency SOS presets",
+      "Lifetime validity · Zero renewal fees",
+    ],
+    icon: Car,
+    ctaHref: "/dashboard/qr-codes/create",
+    ctaLabel: "Get Car QR Tag",
+    highlight: true,
+  },
+  {
+    id: "bike-tag",
+    name: "Bike & Scooter QR Tag",
+    badge: "Two-Wheeler",
+    price: "₹199",
+    subprice: "One-time · Helmet + Body Combo",
+    description:
+      "Compact, scratch-resistant QR stickers built for motorcycles, scooters, and riding helmets.",
+    features: [
+      "2x compact water-resistant tags",
+      "Emergency SOS & owner alert options",
+      "Works with any smartphone camera",
+      "Zero monthly subscription",
+    ],
+    icon: Bike,
+    ctaHref: "/dashboard/qr-codes/create",
+    ctaLabel: "Get Bike QR Tag",
+    highlight: false,
+  },
+  {
+    id: "nfc-pro",
+    name: "NFC Professional Card",
+    badge: "Tap + QR",
+    price: "₹1,000",
+    subprice: "One-time · 3 Years Hosting Included",
+    description:
+      "Tap once. Be remembered. Custom-printed PVC NFC card with QR backup, WhatsApp design proof, and free delivery across India.",
+    features: [
+      "Custom logo & brand color design",
+      "Design proof on WhatsApp before print",
+      "Tap-to-share on iOS & Android",
+      "Editable digital profile + analytics",
+    ],
+    icon: Wifi,
+    ctaHref: "/nfc",
+    ctaLabel: "Explore NFC Cards",
+    highlight: false,
+  },
+  {
+    id: "home-tag",
+    name: "Home / Gate QR Tag",
+    badge: "Residential",
+    price: "₹249",
+    subprice: "One-time · Weatherproof Plate",
+    description:
+      "Smart QR for your main gate so neighbors or delivery partners can alert you if a gate is left open or a parcel arrives.",
+    features: [
+      "Gate Security & Unlocked Gate alerts",
+      "Private visitor & delivery messages",
+      "Hides home address & phone number",
+      "Multi-member alert notifications",
+    ],
+    icon: Home,
+    ctaHref: "/dashboard/qr-codes/create",
+    ctaLabel: "Get Home QR Tag",
+    highlight: false,
+  },
+  {
+    id: "shop-tag",
+    name: "Shop & Office QR Tag",
+    badge: "Business",
+    price: "₹299",
+    subprice: "One-time · Shutter & Desk",
+    description:
+      "Let customers, couriers, or night-watchmen reach you for shutter alerts or inquiries without exposing your personal number.",
+    features: [
+      "Shutter / Gate unlocked alerts",
+      "Customer & courier message inbox",
+      "Instant email & push notifications",
+      "Custom display name & subtitle",
+    ],
+    icon: Store,
+    ctaHref: "/dashboard/qr-codes/create",
+    ctaLabel: "Get Shop QR Tag",
+    highlight: false,
+  },
+  {
+    id: "fleet-pack",
+    name: "Society & Fleet Bulk Pack",
+    badge: "50–500+ Units",
+    price: "Up to 40% Off",
+    subprice: "Custom Branding · 5–7 Day Delivery",
+    description:
+      "Tailored for residential societies, RWAs, and commercial fleets with custom society branding and live GPS trip tracking.",
+    features: [
+      "Custom society or company logo printing",
+      "Starter (50+), Growth (150+), Enterprise (500+)",
+      "Live Fleet GPS Map & Trip Management",
+      "Dedicated onboarding support",
+    ],
+    icon: Building2,
+    ctaHref: "/society",
+    ctaLabel: "View Society Plans",
+    highlight: false,
+  },
+];
 
-  return (
-    <>
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Public Alerts" value={alerts.length} subtitle="Patna pilot feed" />
-          <StatCard title="Active Incidents" value={activeCount} subtitle="Verified & in progress" />
-          <StatCard title="Emergency Alerts" value={emergencyCount} subtitle="High-priority reports" />
-          <StatCard title="Pilot City" value="Patna" subtitle="Bihar, India" />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">Live Patna Alert Map</h2>
-            <p className="text-sm text-slate-600">
-              {isPreviewData
-                ? "Showing sample Patna pilot alerts. Connect Supabase in .env.local for live data."
-                : "Verified and active community-reported incidents."}
-            </p>
-          </div>
-          <Link
-            href="/map"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
-          >
-            Open Full Map <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <LiveAlertMapWrapper alerts={alerts} heightClass="h-[300px] sm:h-[400px]" />
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-slate-900">Recent Verified Alerts</h2>
-          <Link
-            href="/alerts"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
-          >
-            View All Alerts <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          {alerts.slice(0, 4).map((alert) => (
-            <AlertCard key={alert.id} alert={alert} />
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
+const STEPS = [
+  {
+    step: "01",
+    title: "Stick it Once",
+    desc: "Place the weatherproof QR tag on your windshield, helmet, or gate—or tap your custom NFC card.",
+    icon: QrCode,
+  },
+  {
+    step: "02",
+    title: "Anyone Scans (No App)",
+    desc: "Any smartphone camera scans the QR or taps the NFC card—opening a clean page in their browser instantly.",
+    icon: Smartphone,
+  },
+  {
+    step: "03",
+    title: "Stay Reachable, Stay Private",
+    desc: "Receive real-time alerts via Dashboard, Push, Email, SMS, or WhatsApp without ever revealing your phone number.",
+    icon: BellRing,
+  },
+];
 
 export default function HomePage() {
   return (
     <div>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-red-700">
-              Patna Road Safety & Civic Pilot
+      {/* Dark Premium Hero Section */}
+      <section className="relative overflow-hidden bg-slate-950 text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(220,38,38,0.18),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(59,130,246,0.14),transparent_45%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-22">
+          <div className="space-y-6 lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-200 backdrop-blur">
+              Stick it Once. Stay Reachable.
             </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              Report. Alert. Stay Safe.
+            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Smart QR Safety Tags &amp;{" "}
+              <span className="bg-gradient-to-r from-red-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
+                NFC Cards
+              </span>{" "}
+              with 100% Privacy.
             </h1>
-            <p className="mt-4 text-lg text-slate-600">
-              WahanAlert helps citizens report road accidents, waterlogging, potholes,
-              wrong parking, and civic hazards—so nearby commuters stay informed through
-              moderated, location-aware alerts.
+            <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Let anyone contact you for wrong parking, towing warnings, gate security, or
+              emergencies—without sharing your phone number or installing an app. Plus live GPS
+              tracking for commercial fleets.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/report-alert"
-                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-red-700"
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href="#products-section"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-500"
               >
-                <PlusCircle className="h-4 w-4" />
-                Report an Alert
-              </Link>
+                Explore Products
+                <ArrowRight className="h-4 w-4" />
+              </a>
               <Link
-                href="/map"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                href="/scan/WA-VEH-DEMO01"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/10"
               >
-                <MapPin className="h-4 w-4" />
-                Explore Live Map
+                Try Live QR Scan
               </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate-300 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="h-4 w-4 text-emerald-400" /> 100% Number Privacy
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-emerald-400" /> Zero App Needed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-400" /> Weatherproof &amp; Lifetime QR
+              </span>
             </div>
           </div>
 
-          <div className="mt-12 grid gap-6 border-t border-slate-100 pt-8 sm:grid-cols-3">
-            <div className="flex items-start gap-3">
-              <PlusCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-              <div>
-                <h3 className="font-bold text-slate-900">1. Community Reporting</h3>
-                <p className="text-sm text-slate-600">
-                  Submit Emergency Alerts or Civic Complaints with GPS or map pin.
+          <div className="lg:col-span-5">
+            <HeroQrMockup />
+          </div>
+        </div>
+      </section>
+
+      {/* Products Section (#products-section) */}
+      <section id="products-section" className="scroll-mt-20 bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-red-600">
+              Products &amp; Pricing
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Smart QR Tags, NFC Cards &amp; Fleet Packs
+            </h2>
+            <p className="mt-3 text-sm text-slate-600 sm:text-base">
+              One-time purchase with zero hidden charges. Scans are always free.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {PRODUCTS.map((product) => {
+              const Icon = product.icon;
+              return (
+                <Card
+                  key={product.id}
+                  className={`flex flex-col justify-between rounded-2xl p-6 transition hover:-translate-y-0.5 hover:shadow-xl ${
+                    product.highlight
+                      ? "border-2 border-red-600 shadow-md ring-4 ring-red-50"
+                      : "border-slate-200"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950 text-white">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          product.highlight
+                            ? "bg-red-600 text-white"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {product.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 text-xl font-bold text-slate-900">{product.name}</h3>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-3xl font-extrabold text-slate-900">{product.price}</span>
+                      <span className="text-xs text-slate-500">{product.subprice}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                      {product.description}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 text-sm text-slate-700">
+                      {product.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href={product.ctaHref}
+                    className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                      product.highlight
+                        ? "bg-red-600 text-white hover:bg-red-700"
+                        : "bg-slate-950 text-white hover:bg-slate-800"
+                    }`}
+                  >
+                    {product.ctaLabel}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-bold uppercase tracking-widest text-red-600">
+              How It Works
+            </span>
+            <h2 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">
+              Reachable in 3 Simple Steps
+            </h2>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {STEPS.map((s) => {
+              const Icon = s.icon;
+              return (
+                <Card key={s.step} className="relative space-y-3 rounded-2xl p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 text-white">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-2xl font-black text-slate-200">{s.step}</span>
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">{s.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-600">{s.desc}</p>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Society & Bulk Banner */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="rounded-3xl bg-slate-950 p-7 text-white shadow-xl sm:p-12">
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+              <div className="space-y-4">
+                <span className="inline-block rounded-full bg-red-500/20 px-3 py-1 text-xs font-bold text-red-300">
+                  Societies &amp; Commercial Fleets
+                </span>
+                <h2 className="text-3xl font-extrabold sm:text-4xl">
+                  Custom-Branded Bulk QR Packs for Your Society
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                  Delivered in 5–7 working days with your society name printed on weatherproof
+                  stickers, up to 40% bulk savings, and optional live GPS fleet tracking.
                 </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Link
+                    href="/society"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-500"
+                  >
+                    Explore Society Plans
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/10"
+                  >
+                    Request Bulk Quote
+                  </Link>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-              <div>
-                <h3 className="font-bold text-slate-900">2. Moderator Verification</h3>
-                <p className="text-sm text-slate-600">
-                  Reports are reviewed before public publishing to curb misinformation.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
-              <div>
-                <h3 className="font-bold text-slate-900">3. Nearby Notifications</h3>
-                <p className="text-sm text-slate-600">
-                  Relevant nearby users receive timely updates based on severity radius.
-                </p>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-xs font-bold uppercase text-slate-400">Starter</p>
+                  <p className="mt-1 text-lg font-extrabold">50–149 Units</p>
+                  <p className="mt-1 text-xs text-slate-400">15% bulk discount</p>
+                </div>
+                <div className="rounded-2xl border border-red-500/50 bg-red-500/10 p-4">
+                  <p className="text-xs font-bold uppercase text-red-300">Growth</p>
+                  <p className="mt-1 text-lg font-extrabold">150–499 Units</p>
+                  <p className="mt-1 text-xs text-slate-300">Up to 30% off + branding</p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-xs font-bold uppercase text-emerald-300">Enterprise</p>
+                  <p className="mt-1 text-lg font-extrabold">500+ Units</p>
+                  <p className="mt-1 text-xs text-slate-400">Up to 40% off + support</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-slate-500 sm:px-6">
-            Loading live alerts…
-          </div>
-        }
-      >
-        <HomeLiveSection />
-      </Suspense>
+      {/* FAQ Section */}
+      <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 className="mb-8 text-center text-3xl font-extrabold text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <FaqAccordion />
+        </div>
+      </section>
     </div>
   );
 }

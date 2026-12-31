@@ -1,85 +1,105 @@
-import { Suspense } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getPublicAlerts } from "@/features/alerts/queries";
 import { Card } from "@/components/ui/Card";
-import { StatusBadge } from "@/components/alerts/StatusBadge";
-import { SeverityBadge } from "@/components/alerts/SeverityBadge";
 
-async function AdminAlertsTable() {
-  const { alerts } = await getPublicAlerts();
-
-  return (
-    <>
-      <div className="space-y-3 md:hidden">
-        {alerts.map((a) => (
-          <Card key={a.id} className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-slate-500">{a.reference_code}</span>
-              <span className="text-xs font-semibold uppercase text-slate-600">{a.report_type}</span>
-            </div>
-            <p className="font-bold text-slate-900">{a.title}</p>
-            <div className="flex flex-wrap gap-2">
-              <SeverityBadge severity={a.severity} />
-              <StatusBadge status={a.status} />
-            </div>
-            <Link
-              href={`/admin/alerts/${a.id}`}
-              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Review Alert
-            </Link>
-          </Card>
-        ))}
-      </div>
-
-      <Card className="hidden overflow-x-auto p-0 md:block">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Ref</th>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Severity</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {alerts.map((a) => (
-              <tr key={a.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-mono text-xs text-slate-500">{a.reference_code}</td>
-                <td className="px-4 py-3 font-medium text-slate-900">{a.title}</td>
-                <td className="px-4 py-3 capitalize text-slate-600">{a.report_type}</td>
-                <td className="px-4 py-3">
-                  <SeverityBadge severity={a.severity} />
-                </td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={a.status} />
-                </td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/admin/alerts/${a.id}`}
-                    className="font-semibold text-red-600 hover:underline"
-                  >
-                    Review
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
-    </>
-  );
+interface AdminAlertItem {
+  id: string;
+  qrToken: string;
+  qrDisplayName: string;
+  category: string;
+  alertType: string;
+  message: string;
+  status: "NEW" | "ACKNOWLEDGED" | "RESOLVED" | "DISMISSED";
 }
 
 export default function AdminAlertsPage() {
+  const [alerts, setAlerts] = useState<AdminAlertItem[]>([]);
+  const [unauthorized, setUnauthorized] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    async function load() {
+      const res = await fetch("/api/admin/alerts");
+      if (ignore) return;
+      if (res.status === 401 || res.status === 403) {
+        setUnauthorized(true);
+        return;
+      }
+      if (res.ok) {
+        const j = await res.json();
+        setAlerts(j.alerts ?? []);
+      }
+    }
+    void load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function updateAlert(id: string, status: AdminAlertItem["status"]) {
+    const res = await fetch("/api/admin/alerts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+    }
+  }
+
+  if (unauthorized) {
+    return (
+      <Card className="p-6 text-center text-sm">
+        <Link href="/admin/login" className="font-bold text-red-600 hover:underline">
+          Sign in as Admin to moderate alerts →
+        </Link>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">Alert Moderation Queue</h1>
-      <Suspense fallback={<div className="text-sm text-slate-500">Loading alerts…</div>}>
-        <AdminAlertsTable />
-      </Suspense>
+      <div className="space-y-3">
+        {alerts.map((a) => (
+          <Card key={a.id} className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-900">
+                {a.alertType} — {a.qrDisplayName}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">
+                {a.status}
+              </span>
+            </div>
+            <p className="text-sm text-slate-600">{a.message}</p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => updateAlert(a.id, "ACKNOWLEDGED")}
+                className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800"
+              >
+                Acknowledge
+              </button>
+              <button
+                type="button"
+                onClick={() => updateAlert(a.id, "RESOLVED")}
+                className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+              >
+                Resolve
+              </button>
+              <button
+                type="button"
+                onClick={() => updateAlert(a.id, "DISMISSED")}
+                className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800"
+              >
+                Dismiss
+              </button>
+            </div>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }

@@ -25,18 +25,21 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-          <Link href="/map" className="flex items-center gap-1.5 hover:text-red-600">
-            <MapPin className="h-4 w-4" />
-            Live Map
+          <Link href="/#products-section" className="hover:text-red-600">
+            Products
           </Link>
-          <Link href="/alerts" className="hover:text-red-600">
-            Public Alerts
+          <Link href="/society" className="hover:text-red-600">
+            Society
+          </Link>
+          <Link href="/nfc" className="hover:text-red-600">
+            NFC Cards
+          </Link>
+          <Link href="/scan/WA-VEH-DEMO01" className="flex items-center gap-1.5 hover:text-red-600">
+            <MapPin className="h-4 w-4" />
+            Demo Scan
           </Link>
           <Link href="/dashboard" className="hover:text-red-600">
             Dashboard
-          </Link>
-          <Link href="/about" className="hover:text-red-600">
-            About
           </Link>
           <Link href="/contact" className="hover:text-red-600">
             Contact
@@ -45,7 +48,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           <Link
-            href="/notifications"
+            href="/dashboard/notifications"
             aria-label="Notifications"
             className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
@@ -59,11 +62,11 @@ export function Navbar() {
             Sign In
           </Link>
           <Link
-            href="/report-alert"
+            href="/dashboard/qr-codes/create"
             className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700"
           >
             <PlusCircle className="h-4 w-4" />
-            Report Alert
+            Create QR
           </Link>
         </div>
 
@@ -89,17 +92,17 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-3 text-sm font-medium text-slate-700">
-            <Link href="/map" onClick={() => setMobileOpen(false)} className="py-1.5">
-              Live Map
+            <Link href="/#products-section" onClick={() => setMobileOpen(false)} className="py-1.5">
+              Products
             </Link>
-            <Link href="/alerts" onClick={() => setMobileOpen(false)} className="py-1.5">
-              Public Alerts
+            <Link href="/society" onClick={() => setMobileOpen(false)} className="py-1.5">
+              Society Bulk Orders
+            </Link>
+            <Link href="/nfc" onClick={() => setMobileOpen(false)} className="py-1.5">
+              NFC Cards
             </Link>
             <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="py-1.5">
               Dashboard
-            </Link>
-            <Link href="/about" onClick={() => setMobileOpen(false)} className="py-1.5">
-              About
             </Link>
             <Link href="/contact" onClick={() => setMobileOpen(false)} className="py-1.5">
               Contact

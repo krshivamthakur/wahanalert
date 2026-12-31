@@ -1,0 +1,16 @@
+{
+  "name": "WahanAlert",
+  "short_name": "WahanAlert",
+  "description": "QR-based public alerts, owner notifications, and fleet management with GPS tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "/logo/wahanalert-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

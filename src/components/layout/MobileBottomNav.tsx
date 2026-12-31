@@ -6,9 +6,9 @@ import { Home, MapPin, PlusCircle, Bell, LayoutDashboard } from "lucide-react";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/map", label: "Map", icon: MapPin },
-  { href: "/report-alert", label: "Report", icon: PlusCircle, primary: true },
-  { href: "/alerts", label: "Alerts", icon: Bell },
+  { href: "/dashboard/tracking", label: "Tracking", icon: MapPin },
+  { href: "/dashboard/qr-codes/create", label: "Create QR", icon: PlusCircle, primary: true },
+  { href: "/dashboard/alerts", label: "Alerts", icon: Bell },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
 ];
 
