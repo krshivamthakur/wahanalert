@@ -3,7 +3,7 @@ import { EMERGENCY_NUMBERS } from "@/lib/constants/emergency";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-slate-950 text-slate-300">
+    <footer className="mt-auto border-t-4 border-orange-500 bg-zinc-950 text-zinc-300">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <h3 className="text-base font-bold text-white">WahanAlert</h3>
@@ -74,7 +74,7 @@ export function Footer() {
                 <span className="text-slate-400">{item.label}</span>
                 <a
                   href={`tel:${item.number}`}
-                  className="font-semibold text-red-400 hover:underline"
+                  className="font-semibold text-orange-400 hover:underline"
                 >
                   {item.number}
                 </a>

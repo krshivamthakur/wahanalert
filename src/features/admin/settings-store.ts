@@ -1,6 +1,10 @@
 export interface ProjectSettings {
   siteName: string;
   tagline: string;
+  logoUrl: string;
+  faviconUrl: string;
+  brandColor: string;
+  footerText: string;
   supportEmail: string;
   supportPhone: string;
   pilotCity: string;
@@ -10,6 +14,8 @@ export interface ProjectSettings {
   defaultAllowMessages: boolean;
   allowPublicRegistrations: boolean;
   maintenanceMode: boolean;
+  showSocietyBanner: boolean;
+  showNfcSection: boolean;
   lowRadiusKm: number;
   mediumRadiusKm: number;
   highRadiusKm: number;
@@ -23,8 +29,12 @@ export interface ProjectSettings {
 
 export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   siteName: "WahanAlert",
-  tagline: "Stick it Once. Stay Reachable.",
-  supportEmail: "support@wahanalert.in",
+  tagline: "Report. Alert. Stay Safe.",
+  logoUrl: "/logo/wahanalert-logo.svg",
+  faviconUrl: "/favicon.ico",
+  brandColor: "#f97316",
+  footerText: "© 2026 WahanAlert — Report. Alert. Stay Safe. Not a substitute for official emergency dispatch.",
+  supportEmail: "info@yourdomain.in",
   supportPhone: "+91 98765 43210",
   pilotCity: "Patna, Bihar",
   enableWebRTCCalling: true,
@@ -33,6 +43,8 @@ export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   defaultAllowMessages: true,
   allowPublicRegistrations: true,
   maintenanceMode: false,
+  showSocietyBanner: true,
+  showNfcSection: true,
   lowRadiusKm: 1,
   mediumRadiusKm: 3,
   highRadiusKm: 5,

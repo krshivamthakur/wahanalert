@@ -3,45 +3,62 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, ShieldAlert, MapPin, PlusCircle, Bell, User } from "lucide-react";
+import { useProjectSettings } from "@/hooks/useProjectSettings";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const project = useProjectSettings();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white shadow-sm">
+      <div className="hidden bg-zinc-950 px-4 py-1.5 text-xs text-zinc-300 sm:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <span>{project.pilotCity} · {project.supportEmail}</span>
+          <span className="font-semibold text-orange-400">24/7 Privacy-First Vehicle &amp; Fleet Alerts</span>
+        </div>
+      </div>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-600 text-white shadow-sm">
-            <ShieldAlert className="h-5 w-5" />
-          </span>
-          <div className="leading-tight">
-            <span className="block text-lg font-bold tracking-tight text-slate-900">
-              WahanAlert
+          {project.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={project.logoUrl}
+              alt={project.siteName}
+              className="h-9 w-9 rounded-md object-contain"
+            />
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-orange-500 text-white shadow-sm">
+              <ShieldAlert className="h-5 w-5" />
             </span>
-            <span className="block text-[11px] font-medium text-slate-500">
-              Report. Alert. Stay Safe.
+          )}
+          <div className="leading-tight">
+            <span className="block text-lg font-extrabold tracking-tight text-zinc-900">
+              {project.siteName}
+            </span>
+            <span className="block text-[11px] font-medium text-zinc-500">
+              {project.tagline}
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-          <Link href="/#products-section" className="hover:text-red-600">
+        <nav className="hidden items-center gap-6 text-sm font-semibold text-zinc-700 md:flex">
+          <Link href="/#products-section" className="hover:text-orange-600">
             Products
           </Link>
-          <Link href="/society" className="hover:text-red-600">
+          <Link href="/society" className="hover:text-orange-600">
             Society
           </Link>
-          <Link href="/nfc" className="hover:text-red-600">
+          <Link href="/nfc" className="hover:text-orange-600">
             NFC Cards
           </Link>
-          <Link href="/scan/WA-VEH-DEMO01" className="flex items-center gap-1.5 hover:text-red-600">
-            <MapPin className="h-4 w-4" />
+          <Link href="/scan/WA-VEH-DEMO01" className="flex items-center gap-1.5 hover:text-orange-600">
+            <MapPin className="h-4 w-4 text-orange-500" />
             Demo Scan
           </Link>
-          <Link href="/dashboard" className="hover:text-red-600">
+          <Link href="/dashboard" className="hover:text-orange-600">
             Dashboard
           </Link>
-          <Link href="/contact" className="hover:text-red-600">
+          <Link href="/contact" className="hover:text-orange-600">
             Contact
           </Link>
         </nav>
@@ -50,20 +67,20 @@ export function Navbar() {
           <Link
             href="/dashboard/notifications"
             aria-label="Notifications"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
           >
             <Bell className="h-5 w-5" />
           </Link>
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 px-3 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
           >
             <User className="h-4 w-4" />
             Sign In
           </Link>
           <Link
             href="/dashboard/qr-codes/create"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700"
+            className="inline-flex items-center gap-1.5 rounded-md bg-orange-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white shadow-sm hover:bg-orange-600"
           >
             <PlusCircle className="h-4 w-4" />
             Create QR

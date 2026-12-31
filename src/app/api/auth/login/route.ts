@@ -23,6 +23,13 @@ const LOCAL_ACCOUNTS = [
     name: "Demo Owner",
     role: "OWNER" as const,
   },
+  {
+    id: "customer-1",
+    email: "customer@wahanalert.in",
+    password: "Customer@123",
+    name: "Demo Customer",
+    role: "CUSTOMER" as const,
+  },
 ];
 
 export async function POST(request: Request) {
@@ -36,7 +43,7 @@ export async function POST(request: Request) {
     id: string;
     email: string;
     name: string;
-    role: "OWNER" | "ADMIN";
+    role: "OWNER" | "ADMIN" | "CUSTOMER";
   } | null = null;
 
   if (isDatabaseConfigured()) {

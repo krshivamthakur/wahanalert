@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { publicAlertSubmitSchema } from "@/lib/validations/qr";
+import { OWNER_INBOX_EMAIL, sendQRAlertEmail } from "@/lib/mail/mailer";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -10,6 +11,13 @@ export async function POST(request: Request) {
   }
 
   if (!isDatabaseConfigured()) {
+    void sendQRAlertEmail({
+      to: OWNER_INBOX_EMAIL,
+      qrDisplayName: parsed.data.qrCode,
+      qrToken: parsed.data.qrCode,
+      alertType: parsed.data.alertType,
+      message: parsed.data.message || "New visitor alert received via QR scan.",
+    });
     return NextResponse.json({ ok: true, preview: true }, { status: 201 });
   }
 

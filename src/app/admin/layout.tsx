@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   CreditCard,
   Settings,
+  Mail,
   LogOut,
 } from "lucide-react";
 
@@ -20,6 +21,7 @@ const ADMIN_NAV = [
   { href: "/admin/qr-codes", label: "QR Codes", icon: QrCode },
   { href: "/admin/alerts", label: "Alerts", icon: AlertTriangle },
   { href: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
+  { href: "/admin/mail", label: "Mail System", icon: Mail },
   { href: "/admin/settings", label: "Project Settings", icon: Settings },
 ];
 
@@ -68,7 +70,13 @@ function AdminShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
 
-        <div className="hidden border-t border-slate-800 p-3 md:block">
+        <div className="hidden space-y-1 border-t border-slate-800 p-3 md:block">
+          <Link
+            href="/"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            View Public Frontend →
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -79,7 +87,20 @@ function AdminShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="flex-1 p-5 sm:p-8">{children}</main>
+      <div className="flex flex-1 flex-col">
+        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Backend Administration Console
+          </span>
+          <Link
+            href="/"
+            className="text-xs font-semibold text-orange-600 hover:underline md:hidden"
+          >
+            Public Site →
+          </Link>
+        </header>
+        <main className="flex-1 p-5 sm:p-8">{children}</main>
+      </div>
     </div>
   );
 }

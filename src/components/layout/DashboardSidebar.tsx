@@ -15,6 +15,7 @@ import {
   Settings,
   LifeBuoy,
   PhoneCall,
+  Mail,
 } from "lucide-react";
 
 const DASHBOARD_LINKS = [
@@ -23,12 +24,14 @@ const DASHBOARD_LINKS = [
   { href: "/dashboard/alerts", label: "QR Alerts", icon: AlertTriangle },
   { href: "/dashboard/calls", label: "Calls", icon: PhoneCall },
   { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
+  { href: "/dashboard/mail", label: "Mail System", icon: Mail },
   { href: "/dashboard/fleet", label: "Fleets", icon: Truck },
   { href: "/dashboard/fleet/drivers", label: "Drivers", icon: Users },
   { href: "/dashboard/fleet/vehicles", label: "Vehicles", icon: Truck },
   { href: "/dashboard/fleet/trips", label: "Trips", icon: Route },
   { href: "/dashboard/tracking", label: "Live Tracking", icon: MapPin },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
+  { href: "/dashboard/users", label: "Users", icon: Users },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
   { href: "/dashboard/support", label: "Support", icon: LifeBuoy },
 ];

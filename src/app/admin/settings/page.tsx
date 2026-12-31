@@ -2,9 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Save, RotateCcw, CheckCircle2 } from "lucide-react";
+import { Save, RotateCcw, CheckCircle2, Upload, Image as ImageIcon } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import type { ProjectSettings } from "@/features/admin/settings-store";
+
+const BRAND_COLORS = [
+  { label: "Safety Orange", hex: "#f97316" },
+  { label: "Alert Red", hex: "#dc2626" },
+  { label: "Royal Blue", hex: "#2563eb" },
+  { label: "Emerald", hex: "#059669" },
+];
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<ProjectSettings | null>(null);
@@ -31,6 +38,22 @@ export default function AdminSettingsPage() {
       ignore = true;
     };
   }, []);
+
+  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !settings) return;
+    if (file.size > 350_000) {
+      setSavedMsg("Please choose a logo image under 350 KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setSettings({ ...settings, logoUrl: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +115,7 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Project Settings</h1>
           <p className="text-xs text-slate-500">
-            Configure platform identity, QR &amp; WebRTC calling rules, notification channels, and alert radii.
+            Configure project name, logo, brand color, footer, QR &amp; calling rules, and notification radii.
           </p>
         </div>
         <div className="flex gap-2">
@@ -108,7 +131,7 @@ export default function AdminSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-orange-500 px-4 py-2 text-xs font-bold text-white hover:bg-orange-600 disabled:opacity-60"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? "Saving..." : "Save Settings"}
@@ -123,12 +146,42 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      {/* Platform Identity */}
-      <Card className="space-y-4">
-        <h2 className="text-base font-bold text-slate-900">1. Platform Identity</h2>
+      {/* Branding: Name, Logo & Theme */}
+      <Card className="space-y-5">
+        <h2 className="text-base font-bold text-slate-900">1. Project Name, Logo &amp; Branding</h2>
+
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5">
+            {settings.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={settings.logoUrl}
+                alt="Project logo preview"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <ImageIcon className="h-6 w-6 text-slate-400" />
+            )}
+          </div>
+          <div className="flex-1">
+            <p className="text-base font-extrabold text-slate-900">{settings.siteName}</p>
+            <p className="text-xs text-slate-500">{settings.tagline}</p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+            <Upload className="h-3.5 w-3.5" />
+            Upload Logo
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleLogoUpload}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-600">Site Name</label>
+            <label className="block text-xs font-semibold text-slate-600">Project / Site Name</label>
             <input
               type="text"
               value={settings.siteName}
@@ -155,6 +208,39 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-slate-600">Logo URL or Path</label>
+            <input
+              type="text"
+              value={settings.logoUrl}
+              onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
+              placeholder="/logo/wahanalert-logo.svg"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">Brand Accent Color</label>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {BRAND_COLORS.map((c) => (
+                <button
+                  key={c.hex}
+                  type="button"
+                  onClick={() => setSettings({ ...settings, brandColor: c.hex })}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                    settings.brandColor === c.hex
+                      ? "border-slate-900 bg-slate-100"
+                      : "border-slate-200"
+                  }`}
+                >
+                  <span
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-slate-600">Support Email</label>
             <input
               type="email"
@@ -172,12 +258,21 @@ export default function AdminSettingsPage() {
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-600">Footer Copyright Text</label>
+            <input
+              type="text"
+              value={settings.footerText}
+              onChange={(e) => setSettings({ ...settings, footerText: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
         </div>
       </Card>
 
       {/* QR & Calling Controls */}
       <Card className="space-y-3">
-        <h2 className="text-base font-bold text-slate-900">2. QR, Calling &amp; Access Controls</h2>
+        <h2 className="text-base font-bold text-slate-900">2. QR, Calling &amp; Visibility Controls</h2>
         <div className="grid gap-3 text-sm sm:grid-cols-2">
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
             <span>Enable WebRTC Audio/Video Calls</span>
@@ -187,7 +282,7 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, enableWebRTCCalling: e.target.checked })
               }
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -198,7 +293,7 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, enableMaskedCallback: e.target.checked })
               }
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -209,7 +304,7 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, allowPublicRegistrations: e.target.checked })
               }
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -220,7 +315,29 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, maintenanceMode: e.target.checked })
               }
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+            <span>Show Society Bulk Section</span>
+            <input
+              type="checkbox"
+              checked={settings.showSocietyBanner}
+              onChange={(e) =>
+                setSettings({ ...settings, showSocietyBanner: e.target.checked })
+              }
+              className="h-4 w-4 accent-orange-500"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+            <span>Show NFC Cards Section</span>
+            <input
+              type="checkbox"
+              checked={settings.showNfcSection}
+              onChange={(e) =>
+                setSettings({ ...settings, showNfcSection: e.target.checked })
+              }
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
         </div>
@@ -293,7 +410,7 @@ export default function AdminSettingsPage() {
               type="checkbox"
               checked={settings.pushEnabled}
               onChange={(e) => setSettings({ ...settings, pushEnabled: e.target.checked })}
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -302,7 +419,7 @@ export default function AdminSettingsPage() {
               type="checkbox"
               checked={settings.emailEnabled}
               onChange={(e) => setSettings({ ...settings, emailEnabled: e.target.checked })}
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -311,7 +428,7 @@ export default function AdminSettingsPage() {
               type="checkbox"
               checked={settings.smsEnabled}
               onChange={(e) => setSettings({ ...settings, smsEnabled: e.target.checked })}
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
           <label className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
@@ -322,7 +439,7 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, whatsappEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-orange-500"
             />
           </label>
         </div>

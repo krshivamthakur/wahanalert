@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getPublicQRByToken } from "@/features/qr/store";
+import { OWNER_INBOX_EMAIL, sendQRAlertEmail } from "@/lib/mail/mailer";
 
 const callRequestSchema = z.object({
   qrCode: z.string().trim().min(4),
@@ -61,6 +62,14 @@ export async function POST(request: Request) {
       // Fallback to preview response if PostgreSQL is not running locally
     }
   }
+
+  void sendQRAlertEmail({
+    to: OWNER_INBOX_EMAIL,
+    qrDisplayName: qr.displayName,
+    qrToken: qr.token,
+    alertType: "Masked Callback Request",
+    message: `Caller ${parsed.data.callerName || "Visitor"} (${parsed.data.callerPhone}) requested a callback. Reason: ${parsed.data.reason || "Not specified"}`,
+  });
 
   return NextResponse.json(
     {

@@ -34,32 +34,32 @@ const NFC_PLANS = [
 export default function NfcPage() {
   return (
     <div>
-      {/* Dark Hero */}
-      <section className="relative overflow-hidden bg-slate-950 py-14 text-white sm:py-20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(220,38,38,0.2),transparent_45%)]" />
+      {/* Dark Automotive Hero */}
+      <section className="relative overflow-hidden bg-zinc-950 py-14 text-white sm:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.22),transparent_45%)]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
           <div className="space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-300">
               Tap Once. Be Remembered.
             </span>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
               Smart NFC Digital Business Cards with QR Backup
             </h1>
-            <p className="text-base text-slate-300 sm:text-lg">
+            <p className="text-base text-zinc-300 sm:text-lg">
               Replace paper visiting cards forever. Tap your NFC card on any iPhone or Android to
               instantly share your profile, website, WhatsApp, and contact details—zero app required.
             </p>
             <div className="flex flex-wrap gap-3">
               <a
                 href="#nfc-pricing"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white hover:bg-red-500"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-orange-500 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-orange-600"
               >
                 View NFC Pricing
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
                 href="/contact"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-600 bg-zinc-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-orange-500 hover:bg-zinc-800"
               >
                 Request Custom Design
               </Link>
@@ -67,10 +67,10 @@ export default function NfcPage() {
           </div>
 
           {/* Card Mockup */}
-          <div className="rounded-3xl border border-white/15 bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 p-7 text-white shadow-2xl">
+          <div className="rounded-xl border border-zinc-700 border-t-4 border-t-orange-500 bg-gradient-to-br from-zinc-900 via-zinc-800 to-orange-950 p-7 text-white shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-lg font-extrabold tracking-tight">WahanAlert NFC</span>
-              <Wifi className="h-6 w-6 rotate-90 text-red-400" />
+              <Wifi className="h-6 w-6 rotate-90 text-orange-400" />
             </div>
             <div className="my-8 flex items-center justify-between gap-4">
               <div>

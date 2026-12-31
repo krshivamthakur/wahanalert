@@ -44,17 +44,17 @@ const TIERS = [
 export default function SocietyPage() {
   return (
     <div>
-      <section className="relative overflow-hidden bg-slate-950 py-14 text-white sm:py-20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(220,38,38,0.18),transparent_45%)]" />
+      <section className="relative overflow-hidden bg-zinc-950 py-14 text-white sm:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.2),transparent_45%)]" />
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-200">
-            <Building2 className="h-3.5 w-3.5 text-red-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-300">
+            <Building2 className="h-3.5 w-3.5 text-orange-400" />
             Society &amp; Bulk Orders
           </span>
           <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
             Smart Vehicle Safety Tags for Housing Societies &amp; RWAs
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-zinc-300 sm:text-lg">
             Protect every resident&apos;s car and bike with custom-branded, weatherproof QR tags.
             Resolve wrong parking and gate emergencies in seconds—without exposing personal phone
             numbers.
@@ -62,20 +62,20 @@ export default function SocietyPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white hover:bg-red-500"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-orange-500 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-orange-600"
             >
               Request Society Quote
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/scan/WA-VEH-DEMO01"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-600 bg-zinc-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-orange-500 hover:bg-zinc-800"
             >
               Try Demo Scan
             </Link>
           </div>
-          <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-slate-400">
-            <Clock className="h-3.5 w-3.5" /> Typical bulk delivery within 5–7 working days
+          <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-zinc-400">
+            <Clock className="h-3.5 w-3.5 text-orange-400" /> Typical bulk delivery within 5–7 working days
           </p>
         </div>
       </section>

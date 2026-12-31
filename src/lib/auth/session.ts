@@ -26,7 +26,7 @@ export interface SessionPayload {
   userId: string;
   email: string;
   name: string;
-  role: "OWNER" | "ADMIN";
+  role: "OWNER" | "ADMIN" | "CUSTOMER";
   exp: number;
 }
 

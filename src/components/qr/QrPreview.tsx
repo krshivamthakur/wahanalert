@@ -14,6 +14,14 @@ interface QrPreviewProps {
   showActions?: boolean;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 export function QrPreview({
   token,
   displayName,
@@ -48,6 +56,120 @@ export function QrPreview({
     await navigator.clipboard.writeText(`${window.location.origin}${scanPath}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  function handlePrintSticker() {
+    if (typeof window === "undefined" || !dataUrl) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      return;
+    }
+
+    const badgeText = category ? `${escapeHtml(category)} QR` : "WAHANALERT QR";
+    doc.open();
+    doc.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <title>${escapeHtml(displayName)} - ${escapeHtml(token)}</title>
+          <style>
+            @page { margin: 16mm; }
+            body {
+              margin: 0;
+              min-height: 100vh;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-family: Arial, Helvetica, sans-serif;
+              background: #ffffff;
+              color: #0f172a;
+            }
+            .sticker {
+              width: 320px;
+              border: 2px solid #0f172a;
+              border-top: 8px solid #f97316;
+              border-radius: 16px;
+              padding: 24px;
+              text-align: center;
+              box-sizing: border-box;
+            }
+            .badge {
+              display: inline-block;
+              background: #0f172a;
+              color: #ffffff;
+              font-size: 11px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+              padding: 4px 12px;
+              border-radius: 999px;
+              margin-bottom: 14px;
+            }
+            .qr {
+              width: 210px;
+              height: 210px;
+              display: block;
+              margin: 0 auto 14px;
+            }
+            .title {
+              font-size: 18px;
+              font-weight: 800;
+              margin: 0 0 4px;
+            }
+            .subtitle {
+              font-size: 12px;
+              color: #475569;
+              margin: 0 0 8px;
+            }
+            .token {
+              font-family: monospace;
+              font-size: 12px;
+              color: #64748b;
+              margin: 0 0 12px;
+            }
+            .footer {
+              border-top: 1px solid #e2e8f0;
+              padding-top: 10px;
+              font-size: 11px;
+              font-weight: 700;
+              color: #ea580c;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="sticker">
+            <div class="badge">${badgeText}</div>
+            <img class="qr" src="${dataUrl}" alt="QR Code" />
+            <p class="title">${escapeHtml(displayName || "WahanAlert QR")}</p>
+            ${subtitle ? `<p class="subtitle">${escapeHtml(subtitle)}</p>` : ""}
+            <p class="token">${escapeHtml(token)}</p>
+            <div class="footer">Scan to Alert Owner · 100% Private · WahanAlert</div>
+          </div>
+        </body>
+      </html>
+    `);
+    doc.close();
+
+    iframe.onload = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 1000);
+    };
   }
 
   return (
@@ -102,7 +224,7 @@ export function QrPreview({
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handlePrintSticker}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <Printer className="h-3.5 w-3.5" />

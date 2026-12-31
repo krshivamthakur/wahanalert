@@ -12,7 +12,7 @@ const TABS = [
     title: "BR-01-AB-1234",
     subtitle: "Scan to alert owner about parking, towing, or emergency",
     icon: Car,
-    color: "bg-red-600",
+    color: "bg-orange-500",
   },
   {
     id: "home",
@@ -40,17 +40,17 @@ export function HeroQrMockup() {
   const Icon = active.icon;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
-      <div className="flex gap-1.5 rounded-xl bg-slate-100 p-1">
+    <div className="rounded-xl border border-zinc-200 border-t-4 border-t-orange-500 bg-white p-5 shadow-xl sm:p-6">
+      <div className="flex gap-1.5 rounded-md bg-zinc-100 p-1">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveId(tab.id)}
-            className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            className={`flex-1 rounded-md px-3 py-2 text-xs font-bold transition ${
               activeId === tab.id
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-zinc-900 shadow-sm"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
             {tab.label}
@@ -58,7 +58,7 @@ export function HeroQrMockup() {
         ))}
       </div>
 
-      <div className="mt-5 rounded-xl border border-slate-200 bg-slate-950 p-5 text-white">
+      <div className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950 p-5 text-white">
         <div className="flex items-center justify-between">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${active.color}`}>
             <Icon className="h-3.5 w-3.5" />

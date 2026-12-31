@@ -1,5 +1,6 @@
+import crypto from "node:crypto";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { getCurrentSession } from "@/lib/auth/session";
+import { getCurrentSession, hashPassword } from "@/lib/auth/session";
 import { DEMO_QR_CODES, DEMO_VISITOR_ALERTS } from "@/features/qr/demo-data";
 import { listQRCodes, updateManagedQRCode } from "@/features/qr/store";
 
@@ -7,7 +8,7 @@ export interface AdminUserItem {
   id: string;
   email: string;
   name: string;
-  role: "OWNER" | "ADMIN";
+  role: "OWNER" | "ADMIN" | "CUSTOMER";
   isActive: boolean;
   createdAt: string;
 }
@@ -50,6 +51,14 @@ function getFallbackStore() {
           role: "OWNER",
           isActive: true,
           createdAt: "2026-12-28T10:05:00.000Z",
+        },
+        {
+          id: "customer-1",
+          email: "customer@wahanalert.in",
+          name: "Demo Customer",
+          role: "CUSTOMER",
+          isActive: true,
+          createdAt: "2026-12-28T10:10:00.000Z",
         },
       ],
       qrCodes: DEMO_QR_CODES.map((q) => ({ ...q })),
@@ -129,27 +138,92 @@ export async function listAdminUsers(): Promise<AdminUserItem[]> {
   }
 }
 
-export async function updateAdminUser(
-  id: string,
-  patch: { isActive?: boolean; role?: "OWNER" | "ADMIN" }
-) {
+export async function createAdminUser(input: {
+  name: string;
+  email: string;
+  password: string;
+  role: "OWNER" | "ADMIN" | "CUSTOMER";
+  isActive?: boolean;
+}): Promise<AdminUserItem> {
   const fallback = getFallbackStore();
-  if (!isDatabaseConfigured()) {
-    fallback.users = fallback.users.map((u) => (u.id === id ? { ...u, ...patch } : u));
-    return fallback.users.find((u) => u.id === id) ?? null;
+
+  if (isDatabaseConfigured()) {
+    try {
+      const created = await prisma.user.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          passwordHash: hashPassword(input.password),
+          role: input.role,
+          isActive: input.isActive ?? true,
+        },
+        select: { id: true, email: true, name: true, role: true, isActive: true, createdAt: true },
+      });
+      return { ...created, createdAt: created.createdAt.toISOString() };
+    } catch {
+      // Fall back to local store
+    }
   }
 
-  try {
-    const updated = await prisma.user.update({
-      where: { id },
-      data: patch,
-      select: { id: true, email: true, name: true, role: true, isActive: true, createdAt: true },
-    });
-    return { ...updated, createdAt: updated.createdAt.toISOString() };
-  } catch {
-    fallback.users = fallback.users.map((u) => (u.id === id ? { ...u, ...patch } : u));
-    return fallback.users.find((u) => u.id === id) ?? null;
+  const item: AdminUserItem = {
+    id: `user-${crypto.randomBytes(4).toString("hex")}`,
+    email: input.email,
+    name: input.name,
+    role: input.role,
+    isActive: input.isActive ?? true,
+    createdAt: new Date().toISOString(),
+  };
+  fallback.users.unshift(item);
+  return item;
+}
+
+export async function updateAdminUser(
+  id: string,
+  patch: {
+    name?: string;
+    email?: string;
+    isActive?: boolean;
+    role?: "OWNER" | "ADMIN" | "CUSTOMER";
+    password?: string;
   }
+) {
+  const fallback = getFallbackStore();
+  const { password, ...rest } = patch;
+
+  if (isDatabaseConfigured()) {
+    try {
+      const updated = await prisma.user.update({
+        where: { id },
+        data: {
+          ...rest,
+          ...(password ? { passwordHash: hashPassword(password) } : {}),
+        },
+        select: { id: true, email: true, name: true, role: true, isActive: true, createdAt: true },
+      });
+      return { ...updated, createdAt: updated.createdAt.toISOString() };
+    } catch {
+      // Fall back to local store
+    }
+  }
+
+  fallback.users = fallback.users.map((u) => (u.id === id ? { ...u, ...rest } : u));
+  return fallback.users.find((u) => u.id === id) ?? null;
+}
+
+export async function deleteAdminUser(id: string): Promise<boolean> {
+  const fallback = getFallbackStore();
+  if (isDatabaseConfigured()) {
+    try {
+      await prisma.user.delete({ where: { id } });
+      return true;
+    } catch {
+      // Fall back to local store
+    }
+  }
+
+  const before = fallback.users.length;
+  fallback.users = fallback.users.filter((u) => u.id !== id);
+  return fallback.users.length < before;
 }
 
 export async function listAdminQRCodes() {
